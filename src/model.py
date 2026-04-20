@@ -32,3 +32,21 @@ class ParrotVAE(nn.Module):
             nn.ConvTranspose1d(in_channels=16, out_channels=feature_dim, kernel_size=3, stride=2, padding=1, output_padding=1),
         )
 
+    def reparameterize(self, mu, logvar):
+        std = torch.exp(0.5 * logvar)
+        eps = torch.randn_like(std)
+        return mu + eps * std
+
+    def forward(self, x):
+         enc_out = self.encoder(x)
+
+         mu = self.fc_mu(enc_out)
+         logvar = self.fc_logvar(enc_out)
+
+         z = self.reparameterize(mu, logvar)
+
+         dec_in = self.decoder_input(z)
+         dec_in = dec_in.view(-1, 32, self.sequence_length // 4) # unflatten
+         reconstruction = self.decoder(dec_in)
+
+         return reconstruction, mu, logvar
