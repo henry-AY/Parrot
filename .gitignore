@@ -6,6 +6,7 @@
 .*
 .DS_Store
 .venv/
+practice_train.py
 
 # User-specific files
 *.rsuser

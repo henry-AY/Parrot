@@ -4,6 +4,8 @@ import torch.nn.functional as F
 
 class ParrotVAE(nn.Module):
     def __init__(self, sequence_length, feature_dim, latent_dim):
+        super(ParrotVAE, self).__init__()
+
         self.sequence_length = sequence_length
         self.feature_dim = feature_dim
         self.latent_dim = latent_dim
@@ -50,3 +52,10 @@ class ParrotVAE(nn.Module):
          reconstruction = self.decoder(dec_in)
 
          return reconstruction, mu, logvar
+    
+def parrot_loss(recon_x, x, mu, logvar, beta=1.0):
+    recon_loss = F.mse_loss(recon_x, x, reduction='sum')
+
+    kld_loss = -0.5 * torch.sum(1 + logvar - mu.pow(2) - logvar.exp())
+
+    return recon_loss + (beta * kld_loss), recon_loss, kld_loss
