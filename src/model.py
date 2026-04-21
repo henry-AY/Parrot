@@ -4,6 +4,11 @@ import torch.nn.functional as F
 
 class ParrotVAE(nn.Module):
     def __init__(self, sequence_length, feature_dim, latent_dim):
+        """
+        Initialize the Variational Autoencoder (VAE) used in this project.
+
+        Define sequence length, feature, and latent dimensions to params. These are crucial, because they define the // TODO COMPLETE
+        """
         super(ParrotVAE, self).__init__()
 
         self.sequence_length = sequence_length
