@@ -5,18 +5,17 @@ from eval.metrics import compute_mmd
 from data.dataset import get_dataloader
 import matplotlib.pyplot as plt
 
-def train_parrot():
+def train_parrot(csv_path="data/B0005_discharge.csv", epochs=20, beta=1.0):
     # Hyperparamaters
-    EPOCHS = 20
+    EPOCHS = epochs
     BATCH_SIZE = 32
     SEQ_LEN = 100
     LATENT_DIM = 5
-    BETA = 1.5  # The KL-Divergence weight
+    BETA = beta
     LR = 0.001
     
     # Data and Model setup
-    csv_path = "data/B0005_discharge.csv" # TODO add CLI flag
-    dataloader = get_dataloader(csv_path, batch_size=BATCH_SIZE, sequence_length=SEQ_LEN, feature_col='Voltage_measured')
+    dataloader = get_dataloader(csv_path, batch_size=BATCH_SIZE, sequence_length=SEQ_LEN, feature_col='Voltage_measured') # TODO make this dynamic
     
     model = ParrotVAE(sequence_length=SEQ_LEN, feature_dim=1, latent_dim=LATENT_DIM)
     optimizer = optim.Adam(model.parameters(), lr=LR)
@@ -77,6 +76,8 @@ def train_parrot():
     
     plot_convergence(history) # Convergence Plot
 
+    return {"min": dataloader.dataset.min_val, "max": dataloader.dataset.max_val}
+
 def plot_convergence(history):
     plt.figure(figsize=(10, 5))
     plt.subplot(1, 2, 1)
@@ -90,7 +91,7 @@ def plot_convergence(history):
     plt.legend()
     
     plt.tight_layout()
-    plt.savefig("research_convergence.png")
+    plt.savefig("img/research_convergence.png") # TODO verify folder exists / can be created
     print("Research plot saved as 'research_convergence.png'")
 
 if __name__ == "__main__":
