@@ -17,9 +17,9 @@ class ParrotVAE(nn.Module):
 
         # Encoder
         self.encoder = nn.Sequential(
-            nn.Conv1d(in_channels=feature_dim, out_channels=16, kernel_size=3, stride=2, padding=1),
+            nn.Conv1d(in_channels=feature_dim, out_channels=16, kernel_size=7, stride=2, padding=3),
             nn.ReLU(),
-            nn.Conv1d(in_channels=16, out_channels=32, kernel_size=3, stride=2, padding=1),
+            nn.Conv1d(in_channels=16, out_channels=32, kernel_size=7, stride=2, padding=3),
             nn.ReLU(),
             nn.Flatten()
         )
@@ -34,9 +34,9 @@ class ParrotVAE(nn.Module):
         # Decoder
         self.decoder_input = nn.Linear(latent_dim, self.flattened_size)
         self.decoder = nn.Sequential(
-            nn.ConvTranspose1d(in_channels=32, out_channels=16, kernel_size=3, stride=2, padding=1, output_padding=1),
+            nn.ConvTranspose1d(in_channels=32, out_channels=16, kernel_size=7, stride=2, padding=3, output_padding=1),
             nn.ReLU(),
-            nn.ConvTranspose1d(in_channels=16, out_channels=feature_dim, kernel_size=3, stride=2, padding=1, output_padding=1),
+            nn.ConvTranspose1d(in_channels=16, out_channels=feature_dim, kernel_size=7, stride=2, padding=3, output_padding=1),
         )
 
     def reparameterize(self, mu, logvar):

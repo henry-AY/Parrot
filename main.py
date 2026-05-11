@@ -8,10 +8,11 @@ def main():
     subparsers = parser.add_subparsers(dest='command')
 
     # 1. The "Do Everything" Command (For your research paper workflow)
-    run_all_parser = subparsers.add_parser('run-all', help="Train the model, generate data, and output all charts.")
+    run_all_parser = subparsers.add_parser('batch', help="Train the model, generate data, and output all charts.")
     run_all_parser.add_argument('--data', type=str, default='data/B0005_discharge.csv')
     run_all_parser.add_argument('--epochs', type=int, default=20)
     run_all_parser.add_argument('--beta', type=float, default=1.0)
+    run_all_parser.add_argument('--lim', type=int, default=1) # TODO must be positve
 
     # 2. Individual Commands (For maintenance/testing)
     train_parser = subparsers.add_parser('train', help="Only train the model.")
@@ -26,18 +27,23 @@ def main():
     os.makedirs("weights", exist_ok=True)
     os.makedirs("data", exist_ok=True)
 
-    if args.command == 'run-all':
+    if args.command == 'batch':
         print(f"🔄 Starting end-to-end Parrot Pipeline...")
-        # Step 1: Train the model and generate research_convergence.png
-        dataset_bounds = train_parrot(csv_path=args.data, epochs=args.epochs, beta=args.beta)
         
-        # Step 2: Generate data and data_comparison.png
-        generate_samples(
-            csv_path=args.data, 
-            v_min=dataset_bounds['min'], 
-            v_max=dataset_bounds['max'], 
-            beta=args.beta
-        )
+        betas_to_test = [args.beta + i for i in range(args.lim)]
+
+        for current_beta in betas_to_test:
+            print(f"\n --- Beta = {current_beta} ---")
+
+            dataset_bounds = train_parrot(csv_path=args.data, epochs=args.epochs, beta=current_beta)
+
+            generate_samples(
+                csv_path=args.data, 
+                v_min=dataset_bounds['min'], 
+                v_max=dataset_bounds['max'], 
+                beta=current_beta
+            )
+
         print("\n✅ Pipeline Complete! Check your root directory for the PNG charts.")
 
     elif args.command == 'train':

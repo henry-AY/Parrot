@@ -15,7 +15,7 @@ def generate_samples(csv_path, v_min, v_max, beta=1.0, num_samples=1, seq_len=40
 
     # Rescale and Compare
     unnormalized_synth = ((synth + 1) / 2) * (v_max - v_min) + v_min
-    real_raw = pd.read_csv(csv_path)['Voltage_measured'].values[:seq_len] # Full 400 steps
+    real_raw = pd.read_csv(csv_path)['Voltage_measured'].values[:seq_len]
     
     plot_comparison(real_raw, unnormalized_synth[0], beta)
 
@@ -25,5 +25,5 @@ def plot_comparison(real_seq, synthetic_seq, beta):
     axes[1].plot(real_seq, color='#059669', label='Actual Trace')
     for ax in axes:
         ax.set_ylim(2.0, 4.5); ax.grid(True, alpha=0.3); ax.legend()
-    plt.savefig("img/data_comparison.png")
-    print("Global comparison saved to img/data_comparison.png")
+    plt.savefig(f"img/data_comparison_beta_{beta}.png")
+    print(f"Global comparison saved to img/data_comparison_beta_{beta}.png")
