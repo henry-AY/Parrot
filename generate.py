@@ -4,13 +4,15 @@ import numpy as np
 import matplotlib.pyplot as plt
 from src.model import ParrotVAE
 
+TEMPERATURE = 0.2
+
 def generate_samples(csv_path, v_min, v_max, beta=1.0, num_samples=1, seq_len=400, latent_dim=5):
     model = ParrotVAE(sequence_length=seq_len, feature_dim=1, latent_dim=latent_dim)
     model.load_state_dict(torch.load("weights/parrot_weights.pth"))
     model.eval()
 
     with torch.no_grad():
-        z = torch.randn(num_samples, latent_dim)
+        z = torch.randn(num_samples, latent_dim) * TEMPERATURE
         synth = model.decoder(model.decoder_input(z).view(-1, 32, seq_len // 4)).squeeze(1).cpu().numpy()
 
     # Rescale and Compare
@@ -26,4 +28,4 @@ def plot_comparison(real_seq, synthetic_seq, beta):
     for ax in axes:
         ax.set_ylim(2.0, 4.5); ax.grid(True, alpha=0.3); ax.legend()
     plt.savefig(f"img/data_comparison_beta_{beta}.png")
-    print(f"Global comparison saved to img/data_comparison_beta_{beta}.png")
+    # print(f"Global comparison saved to img/data_comparison_beta_{beta}.png") # TODO add to logging output

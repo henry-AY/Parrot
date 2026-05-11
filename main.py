@@ -2,19 +2,20 @@ import argparse
 import os
 from train import train_parrot
 from generate import generate_samples
+from tqdm import tqdm
 
 def main():
-    parser = argparse.ArgumentParser(prog='Parrot', description='Phil: Parrot VAE Data Engine')
+    parser = argparse.ArgumentParser(prog='Parrot', description='Parrot VAE Data Engine')
     subparsers = parser.add_subparsers(dest='command')
 
-    # 1. The "Do Everything" Command (For your research paper workflow)
-    run_all_parser = subparsers.add_parser('batch', help="Train the model, generate data, and output all charts.")
+    # 'batch' runs the entire pipeline
+    run_all_parser = subparsers.add_parser('end-to-end', help="Train the model, generate data, and output all charts.")
     run_all_parser.add_argument('--data', type=str, default='data/B0005_discharge.csv')
     run_all_parser.add_argument('--epochs', type=int, default=20)
     run_all_parser.add_argument('--beta', type=float, default=1.0)
     run_all_parser.add_argument('--lim', type=int, default=1) # TODO must be positve
 
-    # 2. Individual Commands (For maintenance/testing)
+    # individual commands (for maintenance/testing)
     train_parser = subparsers.add_parser('train', help="Only train the model.")
     train_parser.add_argument('--data', type=str, required=True)
     
@@ -27,16 +28,14 @@ def main():
     os.makedirs("weights", exist_ok=True)
     os.makedirs("data", exist_ok=True)
 
-    if args.command == 'batch':
-        print(f"🔄 Starting end-to-end Parrot Pipeline...")
+    if args.command == 'end-to-end':
+        print(f"Starting...")
         
         betas_to_test = [args.beta + i for i in range(args.lim)]
 
-        for current_beta in betas_to_test:
-            print(f"\n --- Beta = {current_beta} ---")
-
+        for current_beta in tqdm(betas_to_test, desc="Overall batch Progress", unit="experiment", leave=False):
             dataset_bounds = train_parrot(csv_path=args.data, epochs=args.epochs, beta=current_beta)
-
+        
             generate_samples(
                 csv_path=args.data, 
                 v_min=dataset_bounds['min'], 
@@ -44,11 +43,12 @@ def main():
                 beta=current_beta
             )
 
-        print("\n✅ Pipeline Complete! Check your root directory for the PNG charts.")
+        print("\nFinished. Check your root directory for the PNG charts.") # TODO potentially add directories where everything is saved. 
 
     elif args.command == 'train':
-        train_parrot(csv_path=args.data)
+        train_parrot(csv_path=args.data) # TODO add additional params if necessary
     elif args.command == 'generate':
+        # TODO fill out standard generate_samples
         # Fallback values if running generation blindly
         generate_samples(csv_path="data/B0005_discharge.csv", v_min=2.48, v_max=4.19)
     else:
