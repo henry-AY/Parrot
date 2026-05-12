@@ -56,7 +56,7 @@ def train_parrot(csv_path="data/B0005_discharge.csv", epochs=20, beta=1.0):
 
     torch.save(model.state_dict(), "weights/parrot_weights.pth")
     plot_convergence(history)
-    return {"min": dataloader.dataset.min_val, "max": dataloader.dataset.max_val}
+    return {"min": dataloader.dataset.min_val, "max": dataloader.dataset.max_val, "history": history}
 
 def plot_convergence(history):
     fig, ax = plt.subplots(1, 2, figsize=(12, 5))

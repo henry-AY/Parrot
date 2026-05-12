@@ -34,12 +34,13 @@ def main():
         betas_to_test = [args.beta + i for i in range(args.lim)]
 
         for current_beta in tqdm(betas_to_test, desc="Overall batch Progress", unit="experiment", leave=False):
-            dataset_bounds = train_parrot(csv_path=args.data, epochs=args.epochs, beta=current_beta)
+            results = train_parrot(csv_path=args.data, epochs=args.epochs, beta=current_beta)
         
             generate_samples(
                 csv_path=args.data, 
-                v_min=dataset_bounds['min'], 
-                v_max=dataset_bounds['max'], 
+                v_min=results['min'], 
+                v_max=results['max'], 
+                history=results['history'],
                 beta=current_beta
             )
 
