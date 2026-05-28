@@ -1,0 +1,11 @@
+{
+    "data_path": "data/B0005_discharge.csv",
+    "epochs": 20,
+    "beta": 5.0,
+    "beta_warmup": 0,
+    "batch_size": 8,
+    "seq_len": 400,
+    "latent_dim": 5,
+    "lr": 0.001,
+    "temperature": 0.2
+}
