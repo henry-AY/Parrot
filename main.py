@@ -24,7 +24,7 @@ def main():
     parent_parser.add_argument('--seq-len', type=int, default=config.get('seq_len'))
     parent_parser.add_argument('--latent-dim', type=int, default=config.get('latent_dim'))
 
-    # End-to-End & Train Arguments
+    # full & Train Arguments
     train_parent = argparse.ArgumentParser(add_help=False, parents=[parent_parser])
     train_parent.add_argument('--epochs', type=int, default=config.get('epochs'))
     train_parent.add_argument('--batch-size', type=int, default=config.get('batch_size'))
@@ -32,7 +32,7 @@ def main():
     train_parent.add_argument('--beta-warmup', type=int, default=config.get('beta_warmup'))
 
     # Commands
-    run_all = subparsers.add_parser('end-to-end', parents=[train_parent])
+    run_all = subparsers.add_parser('full', parents=[train_parent])
     run_all.add_argument('--beta', type=float, default=config.get('beta'))
     run_all.add_argument('--lim', type=int, default=1)
     run_all.add_argument('--temp', type=float, default=config.get('temperature'))
@@ -54,7 +54,7 @@ def main():
     os.makedirs("data", exist_ok=True)
     os.makedirs("img", exist_ok=True)
 
-    if args.command == 'end-to-end':
+    if args.command == 'full':
         betas = [args.beta + i for i in range(max(1, args.lim))]
         for current_beta in tqdm(betas, desc="Batch Progress", unit="exp", leave=False):
             res = train_parrot(
