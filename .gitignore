@@ -3,6 +3,15 @@
 ##
 ## Get latest from https://github.com/github/gitignore/blob/main/VisualStudio.gitignore
 
+# Custom updates
+weights/*.pth
+data/*.csv
+__pycache__/
+.*
+.DS_Store
+.venv/
+practice_train.py
+
 # User-specific files
 *.rsuser
 *.suo
