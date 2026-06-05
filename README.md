@@ -16,4 +16,4 @@ Parrot VAE is a 1D-Convolutional Variational Autoencoder (Conv1D-VAE) engine for
   <img src="https://images.unsplash.com/photo-1604826010917-65cf53d6249b?q=80&w=2070&auto=format&fit=crop" alt="A beautifully clean parrot" width="500">
 </div>
 
-# Project Validation
+## Project Validation
