@@ -69,5 +69,111 @@ Before running the program, you can set baseline parameters in `config.json`. If
 }
 ```
 
-# continue to flush out
+## CLI Usage & Workflows
+
+The engine is built around a unified command-line tool (`main.py`) split into multiple pipelines depending on your development workflow.
+
+### 1. Full Execution (`full`)
+
+This pipeline coordinates the entire asset generation flow: it ingests raw CSV time-series data, trains the underlying `Conv1D` model using the parameters provided, tracks distribution alignment metrics, and saves an automated 4-panel monitoring plot directly to the `img/` folder.
+
+* **Execute with JSON Defaults:**
+```bash
+python main.py full
+```
+
+
+* **Execute with Parameter Overrides:**
+```bash
+python main.py full --epochs 200 --beta 8.5 --beta-warmup 30 --temp 0.15
+```
+
+
+* **Execute an Automated Parameter Sweep:**
+To evaluate the visual and statistical impact of structural changes across multiple profiles sequentially, specify a starting baseline weight and a trial limit:
+```bash
+python main.py full --beta 2.0 --lim 4
+```
+
+*(This sequentially runs experiments for $\beta = 2.0, 3.0, 4.0, 5.0$, saving separate diagnostic charts for each variation).*
+
+### 2. Hyperparameter Optimization (`study`)
+
+This uses **Optuna**, a hyperparameter optimization framework. It suspends normal progress printing to execute high-speed, parallelized loops across a variable coordinate space, seeking out configurations that produce the lowest overall MMD validation score.
+
+* **Run Optimization Search:**
+```bash
+python main.py study --trials 40 --epochs 20
+```
+
+When finished, the search logs automatically preserve optimal targets inside `weights/best_params.json` for future runs.
+
+### 3. Isolated Training Loop (`train`)
+
+For specialized environments or automated continuous integration environments where visualization is handled externally or skipped entirely, run the standalone training sequence.
+
+* **Train and Export Weights Only:**
+```bash
+python main.py train --epochs 180 --lr 0.0005 --batch-size 16
+
+```
+
+### 4. Continuous Vector Generation (`generate`)
+
+If a mature model configuration file exists at `weights/parrot_weights.pth`, you can bypass training entirely to sample synthetic traces.
+
+* **Sample Synthetic Instances:**
+```bash
+python main.py generate --samples 1000 --temp 0.25
+
+```
+
+
+## Command Flag Reference
+
+Flags can be coupled together to bypass global settings files entirely, configuring structural behavioral shifts, altering input formats, and executing highly constrained model iterations directly from a single terminal call.
+
+| Flag | Compatible Commands | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `--data` | `full`, `train`, `study` | `str` | `data/B0005_discharge.csv` | Relative system path pointing to targeted source dataset. |
+| `--epochs` | `full`, `train`, `study` | `int` | `150` | Number of training forward/backward steps executed per loop. |
+| `--beta` | `full`, `train` | `float` | `5.0` | Hyperparameter modifier ($\beta$) governing the Kullback-Leibler variance constraint. |
+| `--beta-warmup` | `full`, `train` | `int` | `20` | Interval steps where $\beta$ scales from 0 to target to prevent structural collapse. |
+| `--batch-size` | `full`, `train`, `study` | `int` | `8` | Data slice volume loaded dynamically into memory per training step. |
+| `--seq-len` | All | `int` | `400` | Longitudinal window size corresponding to temporal data dimension points. |
+| `--feature-dim` | All | `int` | `1` | Dimensional input axes ($n$-axis arrays matching multi-variable tracking profiles). |
+| `--latent-dim` | `full`, `train` | `int` | `5` | Spatial dimensions reserved for the compressed probabilistic information bottleneck. |
+| `--lr` | `full`, `train` | `float` | `0.001` | Scalar multiplier governing network optimization gradient steps. |
+| `--temp` | `full`, `generate` | `float` | `0.2` | Scaling coefficient regularizing variance inside output generations. |
+| `--lim` | `full` | `int` | `1` | Iterative pass count for multi-stage continuous comparative testing. |
+| `--trials` | `study` | `int` | `20` | Execution cycles allotted to the automated hyperparameter search space. |
+| `--samples` | `generate` | `int` | `100` | Volumetric output threshold for newly compiled synthetic evaluation sets. |
+
+
+## Architecture
+
+#### Need to fill this out
+
+
+## Installation
+
+1. **Clone the Environment Structure:**
+```bash
+git clone https://github.com/your-org/Parrot.git
+cd parrot
+```
+
+
+2. **Establish Local Dependencies:**
+Ensure your execution target has core compute packages instantiated properly:
+```bash
+pip install -r requirements.txt
+```
+
+
+3. **Verify Execution Integrity:**
+Verify standard pathing routes and processing steps match via a validation step:
+```bash
+python main.py full --epochs 2 --batch-size 2
+```
 
